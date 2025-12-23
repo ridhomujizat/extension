@@ -1,0 +1,204 @@
+/* Popup Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    width: 320px;
+    background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+    color: #fff;
+}
+
+.popup {
+    padding: 16px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 16px;
+}
+
+.header h1 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.version {
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Status Section */
+.status-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+.label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status.connected .dot {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+}
+
+.status.disconnected .dot {
+    background: #ef4444;
+}
+
+.status.recording .dot {
+    background: #ef4444;
+    animation: pulse 1s infinite;
+}
+
+.status.idle .dot {
+    background: #6b7280;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.5;
+        transform: scale(1.2);
+    }
+}
+
+/* User Section */
+.user-section {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.user-section h2 {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #10b981;
+}
+
+.user-info p {
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.user-info p:last-child {
+    margin-bottom: 0;
+}
+
+.user-info strong {
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 400;
+}
+
+/* No User */
+.no-user {
+    text-align: center;
+    padding: 20px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.no-user p {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.hint {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Warning */
+.warning {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.warning span {
+    font-size: 18px;
+}
+
+.warning strong {
+    display: block;
+    font-size: 12px;
+    color: #f59e0b;
+    margin-bottom: 2px;
+}
+
+.warning p {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Footer */
+.footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn {
+    width: 100%;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}

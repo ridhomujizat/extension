@@ -1,161 +1,170 @@
-# Chrome Extension & React Frontend Communication Sample
+# CRM Screen Recorder - Extension & Desktop Integration
 
-Sample project yang mendemonstrasikan komunikasi antara Chrome Extension dan React Frontend menggunakan React JS dan Bun.
+Sample project yang mendemonstrasikan komunikasi antara web CRM platforms dan desktop screen recorder.
 
 ## 📁 Struktur Project
 
 ```
 extension/
-├── extention/                 # Chrome Extension
-│   ├── manifest.json          # Extension manifest (v3)
-│   ├── background.js          # Service worker
-│   ├── content.js             # Content script (bridge)
-│   ├── icons/                 # Extension icons
-│   │   ├── icon16.png
-│   │   ├── icon48.png
-│   │   └── icon128.png
-│   └── popup/                 # Popup UI
-│       ├── popup.html
-│       ├── popup.jsx
-│       └── popup.css
+├── extension-recorder/        # Chrome Extension
+│   ├── manifest.json
+│   ├── background.js          # HTTP client ke desktop
+│   ├── content.js             # Detect login events
+│   └── popup/                 # Status UI
 │
-├── sample-frontend/           # React Frontend
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── index.html
-│   └── src/
-│       ├── main.jsx
-│       ├── App.jsx
-│       ├── App.css
-│       └── index.css
+├── sample-crm/                # Sample CRM Web App
+│   └── src/App.jsx            # Login page + extension trigger
 │
-└── README.md                  # Dokumentasi ini
+├── mock-desktop-server/       # Mock Wails Server
+│   └── server.js              # HTTP server (port 9876)
+│
+└── README.md
 ```
 
-## 🔄 Arsitektur Komunikasi
+## 🔄 Arsitektur
 
 ```
-┌─────────────────┐         ┌─────────────────────────────────┐
-│  React Frontend │         │        Chrome Extension         │
-│  (localhost)    │         │                                 │
-│                 │         │  ┌───────────┐   ┌───────────┐ │
-│   ┌─────────┐   │ window  │  │  Popup    │   │Background │ │
-│   │  App.js │◄──┼─postMsg─┼──┤  UI       │◄──┤ Service   │ │
-│   │         │   │         │  │(popup.jsx)│   │ Worker    │ │
-│   └────┬────┘   │         │  └─────┬─────┘   └─────┬─────┘ │
-│        │        │         │        │               │       │
-│        ▼        │         │        └───────────────┘       │
-│  window.post    │         │      chrome.runtime.send       │
-│   Message()     │         │          Message()             │
-│        │        │         │               ▲                │
-│        ▼        │         │               │                │
-│   ┌─────────┐   │         │        ┌──────┴──────┐         │
-│   │ window  │   │         │        │  Content    │         │
-│   │listener │◄──┼─────────┼────────┤  Script     │         │
-│   └─────────┘   │         │        │ (content.js)│         │
-│                 │         │        └─────────────┘         │
-└─────────────────┘         └─────────────────────────────────┘
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   Web CRM App   │────▶│ Chrome Extension │────▶│  Desktop App    │
+│  (localhost)    │     │  (Content/BG)   │     │   (Wails)       │
+│                 │     │                 │     │                 │
+│ • Your CRM      │     │ • Detect Login  │     │ • HTTP Server   │
+│ • Zendesk       │     │ • Forward Event │     │ • Auto Login    │
+│ • Salesforce    │     │ • Show Status   │     │ • Start Record  │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+     postMessage            fetch POST             :9876
 ```
 
 ## 🚀 Cara Menjalankan
 
-### Prerequisites
-
-- [Bun](https://bun.sh/) sudah terinstall
-- Google Chrome browser
-
-### 1. Setup React Frontend
+### 1. Start Mock Desktop Server
 
 ```bash
-# Masuk ke direktori frontend
-cd sample-frontend
-
-# Install dependencies dengan Bun
-bun install
-
-# Jalankan development server
-bun run dev
+cd mock-desktop-server
+bun run start
 ```
 
-Frontend akan berjalan di `http://localhost:5173`
+Server akan jalan di `http://localhost:9876`
 
 ### 2. Load Chrome Extension
 
-1. Buka Chrome dan navigasi ke `chrome://extensions/`
-2. Aktifkan **Developer mode** (toggle di pojok kanan atas)
+1. Buka `chrome://extensions/`
+2. Enable **Developer mode**
 3. Klik **Load unpacked**
-4. Pilih folder `extention/`
-5. Extension akan muncul di toolbar Chrome
+4. Pilih folder `extension-recorder/`
 
-### 3. Test Komunikasi
+### 3. Start Sample CRM
 
-1. Pastikan frontend sudah berjalan di `http://localhost:5173`
-2. Buka tab baru dan navigasi ke `http://localhost:5173`
-3. Tunggu sampai status menunjukkan "Connected"
-4. Klik icon extension di toolbar untuk membuka popup
-5. Kirim pesan dari popup → akan muncul di frontend
-6. Kirim pesan dari frontend → akan muncul di popup
+```bash
+cd sample-crm
+bun install
+bun run dev
+```
 
-## 📨 Cara Komunikasi Bekerja
+CRM akan jalan di `http://localhost:3000`
 
-### Frontend → Extension
+### 4. Test Flow
 
-1. Frontend memanggil `window.postMessage({ type: 'FROM_FRONTEND', payload: '...' })`
-2. Content script mendengarkan dengan `window.addEventListener('message', ...)`
-3. Content script meneruskan ke background via `chrome.runtime.sendMessage()`
-4. Background menyimpan pesan dan notify popup
+1. Buka `http://localhost:3000`
+2. Login dengan email & password apapun
+3. Lihat terminal mock server - akan ada log "Recording STARTED"
+4. Cek extension popup - status akan "Connected" & "Recording"
+5. Logout - recording akan stop
 
-### Extension → Frontend
+## 📨 API Endpoints
 
-1. Popup mengirim ke background via `chrome.runtime.sendMessage()`
-2. Background mengirim ke content script via `chrome.tabs.sendMessage()`
-3. Content script broadcast ke webpage via `window.postMessage()`
-4. Frontend mendengarkan dengan `window.addEventListener('message', ...)`
+### `GET /api/health`
+Check server status.
 
-## 🛠️ Pengembangan
+### `POST /api/login`
+```json
+{
+  "type": "LOGIN",
+  "payload": {
+    "userId": "user-123",
+    "email": "agent@company.com",
+    "platform": "sample-crm",
+    "timestamp": "2024-01-01T00:00:00Z"
+  }
+}
+```
 
-### Modifikasi Extension
+### `POST /api/logout`
+```json
+{
+  "type": "LOGOUT",
+  "payload": {
+    "userId": "user-123",
+    "timestamp": "2024-01-01T00:00:00Z"
+  }
+}
+```
 
-Setelah mengubah file extension, klik tombol refresh di `chrome://extensions/`
+## 🔌 Integrasi dengan Wails
 
-### Modifikasi Frontend
+Untuk mengintegrasikan dengan Wails app Anda, tambahkan HTTP server:
 
-Vite akan auto-reload saat file berubah (Hot Module Replacement)
+```go
+package main
 
-## 📋 Fitur
+import (
+    "encoding/json"
+    "net/http"
+)
 
-### Extension
-- ✅ Modern popup UI dengan dark theme
-- ✅ Kirim/terima pesan dari frontend
-- ✅ Message history
-- ✅ Real-time updates
+func StartServer() {
+    http.HandleFunc("/api/health", healthHandler)
+    http.HandleFunc("/api/login", loginHandler)
+    http.HandleFunc("/api/logout", logoutHandler)
+    
+    http.ListenAndServe(":9876", nil)
+}
 
-### Frontend
-- ✅ React + Vite + Bun
-- ✅ Connection status indicator
-- ✅ Kirim/terima pesan dari extension
-- ✅ Message history dengan timestamps
-- ✅ Responsive design
+func loginHandler(w http.ResponseWriter, r *http.Request) {
+    // Parse request
+    var event LoginEvent
+    json.NewDecoder(r.Body).Decode(&event)
+    
+    // Auto login & start recording
+    StartRecording(event.Payload.UserId)
+    
+    json.NewEncoder(w).Encode(map[string]any{
+        "success": true,
+        "recording": map[string]any{"isRecording": true},
+    })
+}
+```
 
-## ⚠️ Troubleshooting
+## 📋 Web App Integration
 
-### Extension tidak terdeteksi
+Untuk mengintegrasikan CRM Anda sendiri:
 
-- Pastikan extension sudah di-load di `chrome://extensions/`
-- Pastikan **Developer mode** aktif
-- Refresh halaman frontend
+```javascript
+// Saat user login
+function onUserLogin(user) {
+  window.postMessage({
+    type: 'CRM_LOGIN',
+    payload: {
+      userId: user.id,
+      email: user.email,
+      userName: user.name,
+      platform: 'your-platform-name'
+    }
+  }, '*')
+}
 
-### Pesan tidak terkirim
+// Saat user logout
+function onUserLogout() {
+  window.postMessage({
+    type: 'CRM_LOGOUT',
+    payload: { userId: currentUser.id }
+  }, '*')
+}
 
-- Buka DevTools (F12) dan cek Console untuk error
-- Pastikan URL frontend adalah `localhost` (bukan `127.0.0.1`)
-- Cek apakah content script sudah di-inject (lihat Console untuk log `[Content Script]`)
-
-### "Extension not detected" terus muncul
-
-- Refresh halaman setelah load extension
-- Coba unload dan load ulang extension
-
-## 📄 License
-
-MIT License
+// Listen response
+window.addEventListener('message', (e) => {
+  if (e.data.type === 'CRM_LOGIN_RESPONSE') {
+    console.log('Recording started:', e.data.payload)
+  }
+})
+```
